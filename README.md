@@ -24,10 +24,10 @@ So the real problem was:
 
 To build this project, I needed:
 
-1. **A way to write code on mobile** - No VS Code on PC, so I used mobile browser + 【entity-GitHub¦canonical_name=GitHub】 mobile editing + Google Docs for planning
+1. **A way to write code on mobile** - No VS Code on PC, so I used mobile browser + GitHub  mobile editing + Google Docs for planning
 2. **A way to learn DevSecOps basics** - DevSecOps, SAST scanning, secrets detection, secure coding
 3. **A way to test logic without Docker** - Because Docker does not run on Android mobile
-4. **A way to store code** - Git / 【entity-GitHub¦canonical_name=GitHub】 for version control
+4. **A way to store code** - GitHub for version control
 5. **A way to show work** - A clear README, so others can understand what I built
 
 ## What I Did First
@@ -62,7 +62,7 @@ Code -> Scanner -> Fixer -> Policy Check -> Reporter -> Report
 
 ### Problem 1: No Laptop, No Terminal
 Problem: I could not run Docker, Terraform, or VS Code terminal on mobile.
-Solution: I focused on logic and flow, not on heavy tools. I wrote logic in Python basics and Markdown, and saved in small parts on 【entity-GitHub¦canonical_name=GitHub】 mobile.
+Solution: I focused on logic and flow, not on heavy tools. I wrote logic in Python basics and Markdown, and saved in small parts on GitHub mobile.
 
 ### Problem 2: Mobile Typing Was Slow
 Problem: On mobile, small typo breaks whole code, and screen is small.
@@ -85,7 +85,7 @@ Solution: I saved work in small commits on 【entity-GitHub¦canonical_name=GitH
 1. **Docker - NOT Added**
    Reason: Docker does not run on Android mobile. I did not want to claim what I did not run.
 
-2. **Terraform / Real 【entity-AWS¦canonical_name=AWS】 Deploy - NOT Added**
+2. **Terraform / Real AWS Deploy - NOT Added**
    Reason: Needs laptop, card, and money. I am a student with no budget.
 
 3. **Real SAST Tools - NOT Added**
@@ -102,7 +102,7 @@ Solution: I saved work in small commits on 【entity-GitHub¦canonical_name=GitH
 - Python basics
 - HTML / CSS basics
 - Markdown
-- 【entity-Git¦canonical_name=GitHub】 / 【entity-GitHub¦canonical_name=GitHub】 (mobile)
+- GitHub (mobile)
 - Google Docs for planning
 - AI-assisted coding on mobile for learning
 
