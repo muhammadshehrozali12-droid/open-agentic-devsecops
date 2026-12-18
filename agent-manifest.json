@@ -4,7 +4,7 @@
   "name": "Agentic DevSecOps Guard",
   "description": "Zero-Trust In-Browser Multi-Agent Cloud Security, FinOps Auditor & Auto-Remediator",
   "author": "Muhammad Shehroz Ali",
-  "homepage": "https://github.io",
+  "homepage": "https://muhammadshehrozali12-droid.github.io/open-agentic-devsecops/",
   "runtime": "./runtime.js",
   "network_graph": "./devsecops-network.network.json",
   "capabilities": [
@@ -26,6 +26,6 @@
   "federation": {
     "cors_enabled": true,
     "accepts_remote_calls": true,
-    "public_endpoint": "https://github.ioagent-manifest.json"
+    "public_endpoint": "https://muhammadshehrozali12-droid.github.io/open-agentic-devsecops/agent-manifest.json"
   }
 }
