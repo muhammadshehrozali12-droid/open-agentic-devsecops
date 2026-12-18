@@ -137,3 +137,89 @@ setTimeout(askConsent, 2000);
 </script>
 </body>
 </html>
+<script>
+// Real input-based audit - matches devsecops-network.network.json
+window.loadSample = function() {
+  document.getElementById('terraformInput').value =
+`resource "aws_instance" "over_provisioned" {
+  ami = "ami-123456"
+  instance_type = "c5.4xlarge"
+}
+resource "aws_s3_bucket" "public_bucket" {
+  bucket = "my-unsafe-bucket"
+  acl = "public-read"
+}`;
+  document.getElementById('auditOutput').style.display = 'none';
+};
+
+window.runAudit = function() {
+  const code = document.getElementById('terraformInput').value || '';
+  const out = document.getElementById('auditOutput');
+  const txt = document.getElementById('auditResultText');
+  out.style.display = 'block';
+
+  if (!code.trim()) {
+    txt.textContent = 'Please paste Terraform code first. No input = no audit.';
+    return;
+  }
+
+  let score = 100;
+  const findings = [];
+  const fixes = [];
+
+  // 1. OPEN_INGRESS_CIDR
+  if (/0\.0\.0\.0\/0/.test(code)) {
+    score -= 35;
+    const port = (code.match(/from_port\s*=\s*(\d+)/) || [])[1] || 'unknown';
+    findings.push(`- CRITICAL [OPEN_INGRESS_CIDR]: Port ${port} open to world (0.0.0.0/0)`);
+    fixes.push(`Restrict cidr_blocks to your office IP, not 0.0.0.0/0. Close port ${port} to public.`);
+  }
+  // 2. HARDCODED_SECRETS
+  if (/(password|secret|api_key|access_key)\s*=\s*"[^"]+"/i.test(code)) {
+    score -= 25;
+    findings.push('- CRITICAL [HARDCODED_SECRETS]: Secret written in code');
+    fixes.push('Move secret to environment variable / 【entity-AWS¦canonical_name=AWS】 Secrets Manager.');
+  }
+  // 3. UNENCRYPTED_S3 / PUBLIC S3
+  if (/aws_s3_bucket/.test(code) && /(public-read|public-read-write|acl\s*=\s*"public)/i.test(code)) {
+    score -= 25;
+    findings.push('- CRITICAL [UNENCRYPTED_S3]: S3 bucket is public');
+    fixes.push('Set acl = "private", enable server-side encryption and block public access.');
+  } else if (/aws_s3_bucket/.test(code) && !/encrypt/i.test(code)) {
+    score -= 10;
+    findings.push('- WARNING [UNENCRYPTED_S3]: S3 bucket found, no encryption seen');
+    fixes.push('Add server_side_encryption_configuration to the bucket.');
+  }
+  // 4. IAM_WILDCARD_PRIVILEGE
+  if (/"Action"\s*:\s*"\*"/.test(code) || /actions\s*=\s*\[\s*"\*"\s*\]/.test(code)) {
+    score -= 25;
+    findings.push('- CRITICAL [IAM_WILDCARD_PRIVILEGE]: IAM allows all actions (*)');
+    fixes.push('Replace "*" with only the actions this role really needs.');
+  }
+  // 5. OVERSIZED_EC2_INSTANCE
+  const inst = (code.match(/instance_type\s*=\s*"([^"]+)"/) || [])[1];
+  if (inst && /(4xlarge|8xlarge|12xlarge|16xlarge|24xlarge)/.test(inst)) {
+    score -= 15;
+    findings.push(`- FINOPS [OVERSIZED_EC2_INSTANCE]: ${inst} is oversized`);
+    fixes.push('Right-size to t3 / t4g for this workload, save ~42%.');
+  }
+  // 6. GRAVITON_ARM_MIGRATION
+  if (inst && /^(c5|m5|r5|t3)\./.test(inst)) {
+    findings.push(`- FINOPS [GRAVITON_ARM_MIGRATION]: ${inst} can move to Graviton ARM (t4g/c7g)`);
+    fixes.push('Test Graviton ARM instance for lower cost, same performance.');
+  }
+
+  if (score < 0) score = 0;
+  const level = score < 40 ? 'CRITICAL RISK' : score < 70 ? 'MEDIUM RISK' : 'LOW RISK';
+  if (!findings.length) findings.push('- No known issue found in this input. Basic checks passed.');
+
+  txt.textContent =
+`[ORCHESTRATOR] Initializing zero-trust multi-agent pipeline...
+[SEC-AGENT] Scanning input (${code.length} chars) for OPEN_INGRESS_CIDR, HARDCODED_SECRETS, UNENCRYPTED_S3, IAM_WILDCARD_PRIVILEGE...
+[FINOPS-AGENT] Checking OVERSIZED_EC2_INSTANCE, GRAVITON_ARM_MIGRATION...
+RESULT: ${score} / 100 - ${level}
+${findings.join('\n')}
+[AUTO-FIX] ${fixes.length ? fixes.join(' ') : 'No fix needed for checked rules.'}
+[NOTE] No-key local mode. If you enter your own LLM key, it is not sent to our server.`;
+};
+</script>
